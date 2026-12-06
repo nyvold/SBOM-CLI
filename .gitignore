@@ -1,0 +1,16 @@
+test_root
+__pycache__/
+*.py[codz]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+
