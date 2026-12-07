@@ -15,7 +15,10 @@ def cmd_line_parse():
     return args
 
 def make_entries(path):
-    pass
+    if path.endswith("package.json"):
+        pass # do package parsing
+    else:
+        pass # do requirements parsing
     # entry requires name, version, type (npm or pip), absolute path
 
 
