@@ -90,10 +90,16 @@ including indirect dependencies, come from `package-lock.json` (#9).
 
 ## Testing
 
-<!-- TODO: how to run the tests -->
+```sh
+python3 tests/test_sbom.py
+```
 
-`test_root_2/` is a fixture with exactly **200** dependency entries that must be counted.
-See `test_root_2/EXPECTED.md` for the per-file breakdown.
+This runs the tool against `tests/test_root_2/`, a fixture with exactly **200** dependency
+entries that must be counted, plus decoys in folders that must be skipped. See
+`tests/test_root_2/EXPECTED.md` for the per-file breakdown.
+
+The fixture folders are not committed: git can't store the fake `.git` folders inside them,
+so a committed copy would be incomplete. They only exist locally for now.
 
 ## Known issues
 

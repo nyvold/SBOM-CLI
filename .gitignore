@@ -1,4 +1,3 @@
-test_root
 __pycache__/
 *.py[codz]
 *$py.class
@@ -14,3 +13,8 @@ ENV/
 .idea/
 .DS_Store
 
+tests/test_root/
+tests/test_root_2/
+
+sbom.csv
+sbom.json
