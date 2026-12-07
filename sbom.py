@@ -1,6 +1,7 @@
 import argparse
 import os 
 import json
+import re
 
 MANIFESTS = ["requirements.txt", "package.json"]
 SKIP_DIRS = [".git", "__pycache__", "node_modules"]
@@ -12,29 +13,46 @@ def cmd_line_parse():
         "directory",
         help="a directory containing 1 or more subdirectories of source code repositories",
     )
-    args = parser.parse_args()
-    return args
+    return parser.parse_args()
+
+def parse_requirements(path):
+    entries = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("#") or line == "":
+                continue
+            name = re.split(r"[<>=!~]", line)[0].strip()
+            version = line[len(name):].strip()
+
+            entries.append({
+                "name": name,
+                "version": version,
+                "type": "pip",
+                "path": path
+            })
+    return entries
+
+def parse_package(path):
+    entries = []
+    with open(path, "r") as f:
+        manifest = json.load(f)
+    for field in JSON_DEP_FIELDS:
+        dependencies = manifest.get(field, {})
+        for name, version in dependencies.items():
+            entries.append({
+                "name": name, 
+                "version": version, 
+                "type": "npm", 
+                "path": path
+            })
+    return entries
 
 def make_entries(path):
-    # entry requires name, version, type (npm or pip), absolute path
     if path.endswith("package.json"):
-        entries = []
-        with open(path, "r") as f:
-            manifest = json.load(f)
-        for field in JSON_DEP_FIELDS:
-            dependencies = manifest.get(field, {})
-            for name, version in dependencies.items():
-                entries.append({
-                    "name": name, 
-                    "version": version, 
-                    "type": "npm", 
-                    "path": path
-                })
-        return entries
-
-        
+        return parse_package(path)
     else:
-        return [] # do requirements parsing
+        return parse_requirements(path)
     
 
 
