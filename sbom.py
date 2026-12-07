@@ -3,6 +3,7 @@ import os
 import json
 import re
 import csv
+import sys
 
 MANIFESTS = ["requirements.txt", "package.json"]
 SKIP_DIRS = [".git", "__pycache__", "node_modules"]
@@ -93,6 +94,9 @@ def write_json(sbom, directory):
 
 def main():
     root_dir = cmd_line_parse()
+    if not os.path.isdir(root_dir.directory):
+        print(f"{root_dir.directory} is not a directory")
+        sys.exit(1)
     directory = os.path.abspath(root_dir.directory)
     sbom = build_sbom(directory)
     csv_path = write_csv(sbom, directory)
