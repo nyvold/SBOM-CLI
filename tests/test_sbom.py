@@ -21,5 +21,4 @@ if __name__ == "__main__":
     entries = sbom.build_sbom(FIXTURE)
     csv_path = sbom.write_csv(entries, FIXTURE)
 
-    print(f"{len(entries)} entries (expected 214 until #15 and #16 are done, then 200)")
     print(f"Saved SBOM in CSV format to '{csv_path}'")
