@@ -14,6 +14,11 @@ def cmd_line_parse():
     args = parser.parse_args()
     return args
 
+def make_entry(file):
+    pass
+    # entry requires name, version, type (npm or pip), absolute path
+
+
 def subdir_iter(directory):
     manifests = []
     for root, dirs, files in os.walk(directory):
@@ -21,13 +26,6 @@ def subdir_iter(directory):
         for name in files:
             if name in MANIFESTS:
                 manifests.append(os.path.join(root, name))
-    return manifests
-def check_manifests(files):
-    manifests = []
-    for manifest in MANIFESTS:
-        i = files.find(manifest)
-        manifests.append(files[i])
-    
     return manifests
 
 
