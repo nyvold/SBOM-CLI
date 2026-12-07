@@ -14,11 +14,5 @@ sys.path.insert(0, REPO_ROOT)
 
 import sbom
 
-FIXTURE = os.path.join(REPO_ROOT, "tests", "test_root_2")
-
-
 if __name__ == "__main__":
-    entries = sbom.build_sbom(FIXTURE)
-    csv_path = sbom.write_csv(entries, FIXTURE)
-
-    print(f"Saved SBOM in CSV format to '{csv_path}'")
+    sbom.main()
