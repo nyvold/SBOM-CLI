@@ -72,6 +72,7 @@ def build_sbom(directory):
     return sbom
 
 def write_csv(sbom, directory):
+    directory = os.path.abspath(directory)
     path = os.path.join(directory, "sbom.csv")
     with open(path, "w", newline='') as f:
         writer = csv.writer(f)
@@ -81,10 +82,24 @@ def write_csv(sbom, directory):
             writer.writerow([e["name"], e["version"], e["type"], e["path"]])
     return path
         
+def write_json(sbom, directory):
+    directory = os.path.abspath(directory)
+    path = os.path.join(directory, "sbom.json")
+    data = {
+        "root": os.path.abspath(directory),
+        "entries": sbom
+    }
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+        
+    return path
 
 
 if __name__ == "__main__":
     root_dir = cmd_line_parse()
     sbom = build_sbom(root_dir.directory)
-    out_path = write_csv(sbom, root_dir.directory)
-    print(f"Saved SBOM in CSV format to '{out_path}'")
+    csv_path = write_csv(sbom, root_dir.directory)
+    json_path = write_json(sbom, root_dir.directory)
+    
+    print(f"Saved SBOM in CSV format to '{csv_path}'")
+    print(f"Saved SBOM in JSON format to '{json_path}'")
