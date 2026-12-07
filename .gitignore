@@ -1,4 +1,3 @@
-test_root
 __pycache__/
 *.py[codz]
 *$py.class
@@ -14,3 +13,10 @@ ENV/
 .idea/
 .DS_Store
 
+# local test fixtures (not committed)
+tests/test_root/
+tests/test_root_2/
+
+# generated output
+sbom.csv
+sbom.json
