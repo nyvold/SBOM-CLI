@@ -14,7 +14,7 @@ def cmd_line_parse():
     args = parser.parse_args()
     return args
 
-def make_entry(file):
+def make_entries(path):
     pass
     # entry requires name, version, type (npm or pip), absolute path
 
@@ -29,6 +29,11 @@ def subdir_iter(directory):
                 manifests.append(os.path.join(root, name))
     return manifests
 
+def build_sbom(directory):
+    sbom = []
+    for path in subdir_iter(directory):
+        sbmon.extend(make_entries(path))
+    return sbom
 
 
 if __name__ == "__main__":
