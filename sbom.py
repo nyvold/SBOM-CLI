@@ -1,10 +1,11 @@
 import argparse
 import os 
+import json
 
 MANIFESTS = ["requirements.txt", "package.json"]
 SKIP_DIRS = [".git", "__pycache__", "node_modules"]
-# 1: takes dir as input, recursivlt finds all requirements.txt and package.json
-# 2: saves absolute path of entry
+JSON_DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
+
 def cmd_line_parse():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -15,11 +16,26 @@ def cmd_line_parse():
     return args
 
 def make_entries(path):
-    if path.endswith("package.json"):
-        pass # do package parsing
-    else:
-        pass # do requirements parsing
     # entry requires name, version, type (npm or pip), absolute path
+    if path.endswith("package.json"):
+        entries = []
+        with open(path, "r") as f:
+            manifest = json.load(f)
+        for field in JSON_DEP_FIELDS:
+            dependencies = manifest.get(field, {})
+            for name, version in dependencies.items():
+                entries.append({
+                    "name": name, 
+                    "version": version, 
+                    "type": "npm", 
+                    "path": path
+                })
+        return entries
+
+        
+    else:
+        return [] # do requirements parsing
+    
 
 
 def subdir_iter(directory):
@@ -35,10 +51,11 @@ def subdir_iter(directory):
 def build_sbom(directory):
     sbom = []
     for path in subdir_iter(directory):
-        sbmon.extend(make_entries(path))
+        sbom.extend(make_entries(path))
     return sbom
 
 
 if __name__ == "__main__":
     root_dir = cmd_line_parse()
-    subdir_iter(root_dir.directory)
+    out = build_sbom(root_dir.directory)
+    print(out)
