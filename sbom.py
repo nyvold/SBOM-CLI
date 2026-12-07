@@ -91,8 +91,7 @@ def write_json(sbom, directory):
         
     return path
 
-
-if __name__ == "__main__":
+def main():
     root_dir = cmd_line_parse()
     directory = os.path.abspath(root_dir.directory)
     sbom = build_sbom(directory)
@@ -101,3 +100,6 @@ if __name__ == "__main__":
     
     print(f"Saved SBOM in CSV format to '{csv_path}'")
     print(f"Saved SBOM in JSON format to '{json_path}'")
+
+if __name__ == "__main__":
+    main()
