@@ -2,6 +2,7 @@ import argparse
 import os 
 import json
 import re
+import csv
 
 MANIFESTS = ["requirements.txt", "package.json"]
 SKIP_DIRS = [".git", "__pycache__", "node_modules"]
@@ -54,8 +55,6 @@ def make_entries(path):
     else:
         return parse_requirements(path)
     
-
-
 def subdir_iter(directory):
     manifests = []
     directory = os.path.abspath(directory)
@@ -72,8 +71,20 @@ def build_sbom(directory):
         sbom.extend(make_entries(path))
     return sbom
 
+def write_csv(sbom, directory):
+    path = os.path.join(directory, "sbom.csv")
+    with open(path, "w", newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(["name", "version", "type", "path"]) # header
+
+        for e in sbom: # e for entry
+            writer.writerow([e["name"], e["version"], e["type"], e["path"]])
+    return path
+        
+
 
 if __name__ == "__main__":
     root_dir = cmd_line_parse()
-    out = build_sbom(root_dir.directory)
-    print(out)
+    sbom = build_sbom(root_dir.directory)
+    out_path = write_csv(sbom, root_dir.directory)
+    print(f"Saved SBOM in CSV format to '{out_path}'")
