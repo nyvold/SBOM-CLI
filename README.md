@@ -104,6 +104,8 @@ See `test_root_2/EXPECTED.md` for the per-file breakdown.
 - Only `requirements.txt` and `package.json` are read: not `pyproject.toml`, `setup.py`,
   `Pipfile`, `poetry.lock`, `yarn.lock` or `pnpm-lock.yaml`
 - A git submodule inside a repo is reported as part of the outer repo
+- Manifests are read with the system's default encoding. On Windows with Python < 3.15 the
+  default is not UTF-8, so manifests with non-ASCII content may fail to read
 - A repository that commits its `node_modules` ships it; see #11
 - The SBOM describes what is declared, not what is installed, unless #11 is implemented
 
