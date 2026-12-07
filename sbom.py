@@ -57,7 +57,6 @@ def make_entries(path):
     
 def subdir_iter(directory):
     manifests = []
-    directory = os.path.abspath(directory)
     for root, dirs, files in os.walk(directory):
         dirs[:] = [dir for dir in dirs if dir not in SKIP_DIRS]
         for name in files:
@@ -72,7 +71,6 @@ def build_sbom(directory):
     return sbom
 
 def write_csv(sbom, directory):
-    directory = os.path.abspath(directory)
     path = os.path.join(directory, "sbom.csv")
     with open(path, "w", newline='') as f:
         writer = csv.writer(f)
@@ -83,10 +81,9 @@ def write_csv(sbom, directory):
     return path
         
 def write_json(sbom, directory):
-    directory = os.path.abspath(directory)
     path = os.path.join(directory, "sbom.json")
     data = {
-        "root": os.path.abspath(directory),
+        "root": directory,
         "entries": sbom
     }
     with open(path, "w") as f:
@@ -97,9 +94,10 @@ def write_json(sbom, directory):
 
 if __name__ == "__main__":
     root_dir = cmd_line_parse()
-    sbom = build_sbom(root_dir.directory)
-    csv_path = write_csv(sbom, root_dir.directory)
-    json_path = write_json(sbom, root_dir.directory)
+    directory = os.path.abspath(root_dir.directory)
+    sbom = build_sbom(directory)
+    csv_path = write_csv(sbom, directory)
+    json_path = write_json(sbom, directory)
     
     print(f"Saved SBOM in CSV format to '{csv_path}'")
     print(f"Saved SBOM in JSON format to '{json_path}'")
