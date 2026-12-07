@@ -21,6 +21,7 @@ def make_entry(file):
 
 def subdir_iter(directory):
     manifests = []
+    directory = os.path.abspath(directory)
     for root, dirs, files in os.walk(directory):
         dirs[:] = [dir for dir in dirs if dir not in SKIP_DIRS]
         for name in files:
