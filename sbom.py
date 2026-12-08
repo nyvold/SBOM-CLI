@@ -95,7 +95,7 @@ def write_json(sbom, directory):
 def main():
     root_dir = cmd_line_parse()
     if not os.path.isdir(root_dir.directory):
-        print(f"{root_dir.directory} is not a directory")
+        print(f"'{root_dir.directory}' is not a directory", file=sys.stderr)
         sys.exit(1)
     directory = os.path.abspath(root_dir.directory)
     sbom = build_sbom(directory)
