@@ -23,7 +23,7 @@ python3 sbom.py /path/to/repos/
 
 - Any module from the Python standard library may be used (the brief's list of `json`, `csv`, `os`, `sys`, `hashlib`, `shutil` is read as examples). This includes argparse and re.
 - Manifests are found anywhere inside a repository, not only at its root, so monorepos are covered.
-- The brief allows ignoring other folders; reading them was a deliberate choice.
+- The brief allows ignoring other folders.
 
 ## Known issues
 
