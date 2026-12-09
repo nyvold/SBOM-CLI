@@ -27,7 +27,6 @@ python3 sbom.py /path/to/repos/
 
 ## Known issues
 
-- Manifests are read with the system's default encoding. On Windows with Python < 3.15 the default is not UTF-8, so manifests with non-ASCII content may fail to read.
 - In requirements.txt, platform markers and inline comments end up in the version column, and option lines like --index-url are listed as packages.
 - package-lock.json v1 (npm 6 and older) is not read.
 - requirements.txt files inside virtualenvs are read as project manifests.
