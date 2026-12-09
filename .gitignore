@@ -12,7 +12,7 @@ ENV/
 .vscode/
 .idea/
 .DS_Store
-tests/
+tests
 tests/test_root/
 tests/test_root_2/
 
