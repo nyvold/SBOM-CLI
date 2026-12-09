@@ -28,6 +28,8 @@ def parse_requirements(path):
                 continue
             name = re.split(r"[<>=!~]", line)[0].strip()
             version = line[len(name):].strip()
+            if version.startswith("=="):
+                version = version[2:]
 
             entries.append({
                 "name": name,
