@@ -22,7 +22,7 @@ Saved SBOM in JSON format to '/path/to/repos/sbom.json'
 
 - Any module from the Python standard library may be used (the brief's list of `json`, `csv`, `os`, `sys`, `hashlib`, `shutil` is read as examples). This includes argparse, sys, re.
 - Manifests are found anywhere inside a repository, not only at its root, so monorepos are covered.
-- Running the tool again overwrites `sbom.csv` and `sbom.json` in the scanned directory.
+- The brief allows ignoring other folders; reading them was a deliberate choice.
 
 ## Known issues
 
