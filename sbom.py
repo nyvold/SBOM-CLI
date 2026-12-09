@@ -5,7 +5,7 @@ import re
 import csv
 import sys
 
-MANIFESTS = ["requirements.txt", "package.json"]
+MANIFESTS = ["requirements.txt", "package.json", "package-lock.json"]
 SKIP_DIRS = [".git", "__pycache__", "node_modules"]
 JSON_DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
 
@@ -55,9 +55,28 @@ def parse_package(path):
             })
     return entries
 
+def parse_packagelock(path):
+    entries = []
+    with open(path, "r") as f:
+        lockfile = json.load(f)
+
+    for key, info in lockfile.get("packages", {}).items():
+        if "node_modules/" not in key:
+            continue
+        entries.append({
+            "name": key.split("node_modules/")[-1],
+            "version": info.get("version", ""),
+            "type": "npm",
+            "scope": "devDependencies" if info.get("dev") else "dependencies",
+            "path": path
+        })
+    return entries
+
 
 def make_entries(path):
-    if path.endswith("package.json"):
+    if path.endswith("package-lock.json"):
+        return parse_packagelock(path)
+    elif path.endswith("package.json"):
         return parse_package(path)
     else:
         return parse_requirements(path)
@@ -68,6 +87,8 @@ def subdir_iter(directory):
     for root, dirs, files in os.walk(directory):
         dirs[:] = sorted([dir for dir in dirs if dir not in SKIP_DIRS])
         for name in sorted(files):
+            if name == "package.json" and "package-lock.json" in files:
+                continue
             if name in MANIFESTS:
                 manifests.append(os.path.join(root, name))
     return manifests
