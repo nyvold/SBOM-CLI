@@ -59,8 +59,8 @@ def make_entries(path):
 def subdir_iter(directory):
     manifests = []
     for root, dirs, files in os.walk(directory):
-        dirs[:] = [dir for dir in dirs if dir not in SKIP_DIRS]
-        for name in files:
+        dirs[:] = sorted([dir for dir in dirs if dir not in SKIP_DIRS])
+        for name in sorted(files):
             if name in MANIFESTS:
                 manifests.append(os.path.join(root, name))
     return manifests
