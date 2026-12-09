@@ -85,6 +85,7 @@ def parse_package(path):
             })
     return entries
 
+
 def parse_packagelock(path):
     entries = []
     with open(path, "r") as f:
