@@ -1,5 +1,5 @@
 import argparse
-import os 
+import os
 import json
 import re
 import csv
@@ -25,7 +25,7 @@ def error(message, code):
 
 
 def count_repos(directory):
-    if os.path.exists(os.path.join(directory, ".git")): 
+    if os.path.exists(os.path.join(directory, ".git")):
         return 1
     count = 0
     for name in os.listdir(directory):
@@ -77,9 +77,9 @@ def parse_package(path):
         dependencies = manifest.get(field, {})
         for name, version in dependencies.items():
             entries.append({
-                "name": name, 
-                "version": version, 
-                "type": "npm", 
+                "name": name,
+                "version": version,
+                "type": "npm",
                 "scope": field,
                 "path": path
             })
@@ -131,7 +131,7 @@ def write_csv(sbom, directory):
         for e in sbom: # e for entry
             writer.writerow([e["name"], e["version"], e["type"], e["scope"], e["path"]])
     return path
-        
+
 
 def write_json(sbom, directory):
     path = os.path.join(directory, "sbom.json")
@@ -141,7 +141,7 @@ def write_json(sbom, directory):
     }
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
-        
+
     return path
 
 
@@ -161,7 +161,7 @@ def main():
     print(f"Found {repo_count} repositories in '{directory}'")
 
     sbom = build_sbom(directory)
-    
+
     csv_path = write_csv(sbom, directory)
     json_path = write_json(sbom, directory)
 
