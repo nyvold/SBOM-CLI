@@ -19,6 +19,34 @@ def cmd_line_parse():
     return parser.parse_args()
 
 
+def error(message, code):
+    print(f"error: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def count_repos(directory):
+    if os.path.exists(os.path.join(directory, ".git")): 
+        return 1
+    count = 0
+    for name in os.listdir(directory):
+        if os.path.exists(os.path.join(directory, name, ".git")):
+            count += 1
+    return count
+
+
+def subdir_iter(directory):
+    manifests = []
+    for root, dirs, files in os.walk(directory):
+        # filter and sort directories in-place so os.walk() walks correct folders
+        dirs[:] = sorted([dir for dir in dirs if dir not in SKIP_DIRS])
+        for name in sorted(files):
+            if name == "package.json" and "package-lock.json" in files:
+                continue
+            if name in MANIFESTS:
+                manifests.append(os.path.join(root, name))
+    return manifests
+
+
 def parse_requirements(path):
     entries = []
     with open(path) as f:
@@ -82,18 +110,6 @@ def make_entries(path):
         return parse_package(path)
     else:
         return parse_requirements(path)
-    
-
-def subdir_iter(directory):
-    manifests = []
-    for root, dirs, files in os.walk(directory):
-        dirs[:] = sorted([dir for dir in dirs if dir not in SKIP_DIRS])
-        for name in sorted(files):
-            if name == "package.json" and "package-lock.json" in files:
-                continue
-            if name in MANIFESTS:
-                manifests.append(os.path.join(root, name))
-    return manifests
 
 
 def build_sbom(directory):
@@ -127,21 +143,6 @@ def write_json(sbom, directory):
         json.dump(data, f, indent=2)
         
     return path
-
-
-def count_repos(directory):
-    if os.path.exists(os.path.join(directory, ".git")): 
-        return 1
-    count = 0
-    for name in os.listdir(directory):
-        if os.path.exists(os.path.join(directory, name, ".git")):
-            count += 1
-    return count
-
-
-def error(message, code):
-    print(f"error: {message}", file=sys.stderr)
-    sys.exit(code)
 
 
 def main():
