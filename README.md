@@ -8,25 +8,15 @@ source code repositories.
 ```sh
 python3 sbom.py /path/to/repos/
 ```
-![alt text](image.png)
-<!-- TODO: paste real example output once the tool runs, e.g.
-Found 7 repositories in '/path/to/repos/'
-Saved SBOM in CSV format to '/path/to/repos/sbom.csv'
-Saved SBOM in JSON format to '/path/to/repos/sbom.json'
--->
-
+![alt text](image-1.png)
 
 ## Assumptions
-
-<!-- TODO: confirm or edit each one -->
 
 - Any module from the Python standard library may be used (the brief's list of `json`, `csv`, `os`, `sys`, `hashlib`, `shutil` is read as examples). This includes argparse, sys, re.
 - Manifests are found anywhere inside a repository, not only at its root, so monorepos are covered.
 - The brief allows ignoring other folders; reading them was a deliberate choice.
 
 ## Known issues
-
-<!-- TODO: keep this list honest as you go. Candidates: -->
 
 - `requirements.txt` options are not followed: `-r other.txt`, `-c constraints.txt`, `-e .`
 - `git+https://...` and URL requirements have no version
