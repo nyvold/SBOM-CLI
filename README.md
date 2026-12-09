@@ -36,8 +36,6 @@ Saved SBOM in JSON format to '/path/to/repos/sbom.json'
 
 ## Next steps
 
-<!-- TODO: pick the ones you'd actually do next -->
-
 - Match components against vulnerability data via the OSV API (`urllib`, standard library), to answer "are we affected by CVE-…?" directly.
 - CycloneDX output that tools like grype can scan (#12)
 - SPDX output
