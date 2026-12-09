@@ -77,7 +77,7 @@ def build_sbom(directory):
         try:
             sbom.extend(make_entries(path))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
-            print(f"warning: skipping '{path}': {e}", file=stderr)
+            print(f"warning: skipping '{path}': {e}", file=sys.stderr)
     return sbom
 
 
@@ -104,6 +104,16 @@ def write_json(sbom, directory):
     return path
 
 
+def count_repos(directory):
+    if os.path.exists(os.path.join(directory, ".git")): 
+        return 1
+    count = 0
+    for name in os.listdir(directory):
+        if os.path.exists(os.path.join(directory, name, ".git")):
+            count += 1
+    return count
+
+
 def error(message, code):
     print(f"error: {message}", file=sys.stderr)
     sys.exit(code)
@@ -119,10 +129,14 @@ def main():
         error(f"'{directory}' is not a directory", 1)
 
     directory = os.path.abspath(directory)
+    repo_count = count_repos(directory)
+    print(f"Found {repo_count} repositories in '{directory}'")
+
     sbom = build_sbom(directory)
+    
     csv_path = write_csv(sbom, directory)
     json_path = write_json(sbom, directory)
-    
+
     print(f"Saved SBOM in CSV format to '{csv_path}'")
     print(f"Saved SBOM in JSON format to '{json_path}'")
 
