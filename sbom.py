@@ -56,21 +56,21 @@ def parse_package(path):
     return entries
 
 def parse_packagelock(path):
-      entries = []
-      with open(path, "r") as f:
-          lockfile = json.load(f)
+    entries = []
+    with open(path, "r") as f:
+        lockfile = json.load(f)
 
-      for key, info in lockfile.get("packages", {}).items():
-          if "node_modules/" not in key:
-              continue
-          entries.append({
-              "name": key.split("node_modules/")[-1],
-              "version": info.get("version", ""),
-              "type": "npm",
-              "scope": "devDependencies" if info.get("dev") else "dependencies",
-              "path": path
-          })
-      return entries
+    for key, info in lockfile.get("packages", {}).items():
+        if "node_modules/" not in key:
+            continue
+        entries.append({
+            "name": key.split("node_modules/")[-1],
+            "version": info.get("version", ""),
+            "type": "npm",
+            "scope": "devDependencies" if info.get("dev") else "dependencies",
+            "path": path
+        })
+    return entries
 
 
 def make_entries(path):
