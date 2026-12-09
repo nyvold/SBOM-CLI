@@ -61,6 +61,24 @@ def parse_packagelock(path):
         lockfile = json.load(f)
     if "packages" not in lockfile:
         return parse_package(os.path.join(os.path.dirname(path), "package.json"))
+    for key, info in lockfile["packages"].items():
+            if "node_modules/" not in key:
+                continue
+            if info.get("link"):
+                continue
+            if info.get("dev"):
+                scope = "devDependencies"
+            elif info.get("optional"):
+                scope = "optionalDependencies"
+            else:
+                scope = "dependencies"
+            entries.append({
+                "name": key.split("node_modules/")[-1], 
+                "version": info.get("version", ""), 
+                "type": "npm", 
+                "scope": scope,
+                "path": path
+            })
 
 
 def make_entries(path):
