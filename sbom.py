@@ -92,18 +92,18 @@ def write_json(sbom, directory):
         
     return path
 
-def error(message):
+def error(message, code):
     print(f"error: {message}", file=sys.stderr)
-    sys.exit(1)
+    sys.exit(code)
 
 def main():
     root_dir = cmd_line_parse()
     directory = root_dir.directory
 
     if not os.path.exists(directory):
-        error(f"'{directory}' does not exists")
+        error(f"'{directory}' does not exist", 1)
     if not os.path.isdir(directory):
-        error(f"'{directory}' is not a directory")
+        error(f"'{directory}' is not a directory", 1)
 
     directory = os.path.abspath(directory)
     sbom = build_sbom(directory)
