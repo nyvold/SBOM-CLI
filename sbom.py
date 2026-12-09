@@ -1,5 +1,5 @@
 import argparse
-import os 
+import os
 import json
 import re
 import csv
@@ -17,6 +17,34 @@ def cmd_line_parse():
         help="a directory containing 1 or more subdirectories of source code repositories",
     )
     return parser.parse_args()
+
+
+def error(message, code):
+    print(f"error: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def count_repos(directory):
+    if os.path.exists(os.path.join(directory, ".git")):
+        return 1
+    count = 0
+    for name in os.listdir(directory):
+        if os.path.exists(os.path.join(directory, name, ".git")):
+            count += 1
+    return count
+
+
+def subdir_iter(directory):
+    manifests = []
+    for root, dirs, files in os.walk(directory):
+        # filter and sort directories in-place so os.walk() walks correct folders
+        dirs[:] = sorted([dir for dir in dirs if dir not in SKIP_DIRS])
+        for name in sorted(files):
+            if name == "package.json" and "package-lock.json" in files:
+                continue
+            if name in MANIFESTS:
+                manifests.append(os.path.join(root, name))
+    return manifests
 
 
 def parse_requirements(path):
@@ -49,13 +77,14 @@ def parse_package(path):
         dependencies = manifest.get(field, {})
         for name, version in dependencies.items():
             entries.append({
-                "name": name, 
-                "version": version, 
-                "type": "npm", 
+                "name": name,
+                "version": version,
+                "type": "npm",
                 "scope": field,
                 "path": path
             })
     return entries
+
 
 def parse_packagelock(path):
     entries = []
@@ -82,18 +111,6 @@ def make_entries(path):
         return parse_package(path)
     else:
         return parse_requirements(path)
-    
-
-def subdir_iter(directory):
-    manifests = []
-    for root, dirs, files in os.walk(directory):
-        dirs[:] = sorted([dir for dir in dirs if dir not in SKIP_DIRS])
-        for name in sorted(files):
-            if name == "package.json" and "package-lock.json" in files:
-                continue
-            if name in MANIFESTS:
-                manifests.append(os.path.join(root, name))
-    return manifests
 
 
 def build_sbom(directory):
@@ -115,7 +132,7 @@ def write_csv(sbom, directory):
         for e in sbom: # e for entry
             writer.writerow([e["name"], e["version"], e["type"], e["scope"], e["path"]])
     return path
-        
+
 
 def write_json(sbom, directory):
     path = os.path.join(directory, "sbom.json")
@@ -125,23 +142,8 @@ def write_json(sbom, directory):
     }
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
-        
+
     return path
-
-
-def count_repos(directory):
-    if os.path.exists(os.path.join(directory, ".git")): 
-        return 1
-    count = 0
-    for name in os.listdir(directory):
-        if os.path.exists(os.path.join(directory, name, ".git")):
-            count += 1
-    return count
-
-
-def error(message, code):
-    print(f"error: {message}", file=sys.stderr)
-    sys.exit(code)
 
 
 def main():
@@ -160,7 +162,7 @@ def main():
     print(f"Found {repo_count} repositories in '{directory}'")
 
     sbom = build_sbom(directory)
-    
+
     csv_path = write_csv(sbom, directory)
     json_path = write_json(sbom, directory)
 
