@@ -33,6 +33,7 @@ def parse_requirements(path):
                 "name": name,
                 "version": version,
                 "type": "pip",
+                "scope": "",
                 "path": path
             })
     return entries
@@ -49,6 +50,7 @@ def parse_package(path):
                 "name": name, 
                 "version": version, 
                 "type": "npm", 
+                "scope": field,
                 "path": path
             })
     return entries
@@ -85,10 +87,10 @@ def write_csv(sbom, directory):
     path = os.path.join(directory, "sbom.csv")
     with open(path, "w", newline='') as f:
         writer = csv.writer(f)
-        writer.writerow(["name", "version", "type", "path"]) # header
+        writer.writerow(["name", "version", "type", "scope", "path"]) # header
 
         for e in sbom: # e for entry
-            writer.writerow([e["name"], e["version"], e["type"], e["path"]])
+            writer.writerow([e["name"], e["version"], e["type"], e["scope"], e["path"]])
     return path
         
 
