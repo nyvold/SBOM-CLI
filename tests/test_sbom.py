@@ -1,8 +1,4 @@
-"""Run sbom.py against the local test fixture.
-
-The fixture folders (tests/test_root, tests/test_root_2) are not committed.
-See tests/test_root_2/EXPECTED.md for what the output should be.
-
+"""
 Usage: python3 tests/test_sbom.py
 """
 import os
