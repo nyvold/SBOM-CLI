@@ -9,6 +9,7 @@ MANIFESTS = ["requirements.txt", "package.json"]
 SKIP_DIRS = [".git", "__pycache__", "node_modules"]
 JSON_DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
 
+
 def cmd_line_parse():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -16,6 +17,7 @@ def cmd_line_parse():
         help="a directory containing 1 or more subdirectories of source code repositories",
     )
     return parser.parse_args()
+
 
 def parse_requirements(path):
     entries = []
@@ -35,6 +37,7 @@ def parse_requirements(path):
             })
     return entries
 
+
 def parse_package(path):
     entries = []
     with open(path, "r") as f:
@@ -50,12 +53,14 @@ def parse_package(path):
             })
     return entries
 
+
 def make_entries(path):
     if path.endswith("package.json"):
         return parse_package(path)
     else:
         return parse_requirements(path)
     
+
 def subdir_iter(directory):
     manifests = []
     for root, dirs, files in os.walk(directory):
@@ -65,11 +70,16 @@ def subdir_iter(directory):
                 manifests.append(os.path.join(root, name))
     return manifests
 
+
 def build_sbom(directory):
     sbom = []
     for path in subdir_iter(directory):
-        sbom.extend(make_entries(path))
+        try:
+            sbom.extend(make_entries(path))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+            print(f"warning: skipping '{path}': {e}", file=sys.stderr)
     return sbom
+
 
 def write_csv(sbom, directory):
     path = os.path.join(directory, "sbom.csv")
@@ -81,6 +91,7 @@ def write_csv(sbom, directory):
             writer.writerow([e["name"], e["version"], e["type"], e["path"]])
     return path
         
+
 def write_json(sbom, directory):
     path = os.path.join(directory, "sbom.json")
     data = {
@@ -92,18 +103,45 @@ def write_json(sbom, directory):
         
     return path
 
+
+def count_repos(directory):
+    if os.path.exists(os.path.join(directory, ".git")): 
+        return 1
+    count = 0
+    for name in os.listdir(directory):
+        if os.path.exists(os.path.join(directory, name, ".git")):
+            count += 1
+    return count
+
+
+def error(message, code):
+    print(f"error: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
 def main():
     root_dir = cmd_line_parse()
-    if not os.path.isdir(root_dir.directory):
-        print(f"'{root_dir.directory}' is not a directory", file=sys.stderr)
-        sys.exit(1)
-    directory = os.path.abspath(root_dir.directory)
+    directory = root_dir.directory
+
+    if not os.path.exists(directory):
+        error(f"'{directory}' does not exist", 1)
+    if not os.path.isdir(directory):
+        error(f"'{directory}' is not a directory", 1)
+
+    directory = os.path.abspath(directory)
+    repo_count = count_repos(directory)
+    if repo_count == 0:
+        print(f"warning: no git repositories found in '{directory}'", file=sys.stderr)
+    print(f"Found {repo_count} repositories in '{directory}'")
+
     sbom = build_sbom(directory)
+    
     csv_path = write_csv(sbom, directory)
     json_path = write_json(sbom, directory)
-    
+
     print(f"Saved SBOM in CSV format to '{csv_path}'")
     print(f"Saved SBOM in JSON format to '{json_path}'")
+
 
 if __name__ == "__main__":
     main()
