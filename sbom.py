@@ -130,6 +130,8 @@ def main():
 
     directory = os.path.abspath(directory)
     repo_count = count_repos(directory)
+    if repo_count == 0:
+        print(f"warning: no git repositories found in '{directory}'", file=sys.stderr)
     print(f"Found {repo_count} repositories in '{directory}'")
 
     sbom = build_sbom(directory)
