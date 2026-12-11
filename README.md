@@ -18,7 +18,6 @@ python3 sbom.py /path/to/repos/
 - scope
 - path
 
-
 ## Assumptions
 
 - Any module from the Python standard library may be used (the brief's list of `json`, `csv`, `os`, `sys`, `hashlib`, `shutil` is read as examples). This includes argparse and re.
