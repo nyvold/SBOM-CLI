@@ -35,7 +35,6 @@ def count_repos(directory):
 
 
 def subdir_iter(directory):
-    manifests = []
     for root, dirs, files in os.walk(directory):
         # filter and sort directories in-place so os.walk() walks correct folders
         dirs[:] = sorted([dir for dir in dirs if dir not in SKIP_DIRS])
@@ -43,8 +42,7 @@ def subdir_iter(directory):
             if name == "package.json" and "package-lock.json" in files:
                 continue
             if name in MANIFESTS:
-                manifests.append(os.path.join(root, name))
-    return manifests
+                yield os.path.join(root, name)
 
 
 def parse_requirements(path):
@@ -90,8 +88,10 @@ def parse_packagelock(path):
     entries = []
     with open(path, "r") as f:
         lockfile = json.load(f)
+    if "packages" not in lockfile:
+        return parse_package(os.path.join(os.path.dirname(path), "package.json"))
 
-    for key, info in lockfile.get("packages", {}).items():
+    for key, info in lockfile["packages"].items():
         if "node_modules/" not in key:
             continue
         entries.append({
@@ -147,8 +147,8 @@ def write_json(sbom, directory):
 
 
 def main():
-    root_dir = cmd_line_parse()
-    directory = root_dir.directory
+    args = cmd_line_parse()
+    directory = args.directory
 
     if not os.path.exists(directory):
         error(f"'{directory}' does not exist", 1)
@@ -158,7 +158,7 @@ def main():
     directory = os.path.abspath(directory)
     repo_count = count_repos(directory)
     if repo_count == 0:
-        print(f"warning: no git repositories found in '{directory}'", file=sys.stderr)
+        print(f"warning: no git repositories found directly in '{directory}', continuing the scan.", file=sys.stderr)
     print(f"Found {repo_count} repositories in '{directory}'")
 
     sbom = build_sbom(directory)

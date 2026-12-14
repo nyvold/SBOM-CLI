@@ -27,7 +27,6 @@ python3 sbom.py /path/to/repos/
 ## Known issues
 
 - In requirements.txt, platform markers and inline comments end up in the version column, and option lines like --index-url are listed as packages.
-- package-lock.json v1 (npm 6 and older) is not read.
 - requirements.txt files inside virtualenvs are read as project manifests.
 - An out-of-date lockfile gives the lockfile's versions.
   
